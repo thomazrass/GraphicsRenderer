@@ -1,0 +1,64 @@
+{
+    "resolution": [960, 540],
+    "AA_jitter": true,
+    "AA_samples": 128,
+
+    "camera": {
+        "position": [0, 2.5, 8],
+        "lookAt": [0, 1, 0],
+        "up": [0, 1, 0],
+        "fovy": 45
+    },
+
+    "ambient": [0.15, 0.15, 0.15],
+
+    "lights": [
+        {
+            "name": "main",
+            "type": "point",
+            "position": [-3, 6, 5],
+            "colour": [1, 1, 1]
+        }
+    ],
+
+    "materials": [
+        {
+            "name": "red",
+            "diffuse": [0.9, 0.1, 0.1],
+            "specular": [0.3, 0.3, 0.3],
+            "shininess": 32
+        },
+        {
+            "name": "blue",
+            "diffuse": [0.1, 0.2, 0.9],
+            "specular": [0.3, 0.3, 0.3],
+            "shininess": 32
+        },
+        {
+            "name": "floor",
+            "diffuse": [0.7, 0.7, 0.7],
+            "reflectivity": 0.25
+        }
+    ],
+
+    "objects": [
+        {
+            "type": "sphere",
+            "position": [-2.5, 0.75, 0],
+            "radius": 0.75,
+            "velocity": [2.5, 0, 0],
+            "material": "red"
+        },
+        {
+            "type": "sphere",
+            "position": [2, 0.75, 0],
+            "radius": 0.75,
+            "material": "blue"
+        },
+        {
+            "type": "plane",
+            "normal": [0, 1, 0],
+            "material": "floor"
+        }
+    ]
+}

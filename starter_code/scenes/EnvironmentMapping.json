@@ -1,0 +1,72 @@
+{
+    "resolution": [960, 540],
+    "AA_jitter": true,
+    "AA_samples": 64,
+
+    "camera": {
+        "position": [0, 2, 7],
+        "lookAt": [0, 1, 0],
+        "up": [0, 1, 0],
+        "fovy": 45
+    },
+
+    "environment": "sky",
+
+    "ambient": [0.15, 0.15, 0.15],
+
+    "textures": [
+        {
+            "name": "sky",
+            "filepath": "textures/uv_test.png"
+        }
+    ],
+
+    "lights": [
+        {
+            "name": "main",
+            "type": "point",
+            "position": [-3, 5, 4],
+            "colour": [1, 1, 1]
+        }
+    ],
+
+    "materials": [
+        {
+            "name": "mirror",
+            "diffuse": [1, 1, 1],
+            "reflectivity": 1.0
+        },
+        {
+            "name": "glass",
+            "diffuse": [1, 1, 1],
+            "reflectivity": 0.05,
+            "transparency": 0.95,
+            "ior": 1.5
+        },
+        {
+            "name": "floor",
+            "diffuse": [0.4, 0.4, 0.4],
+            "reflectivity": 0.2
+        }
+    ],
+
+    "objects": [
+        {
+            "type": "sphere",
+            "position": [-1.4, 1, 0],
+            "radius": 1,
+            "material": "mirror"
+        },
+        {
+            "type": "sphere",
+            "position": [1.4, 1, 0],
+            "radius": 1,
+            "material": "glass"
+        },
+        {
+            "type": "plane",
+            "normal": [0, 1, 0],
+            "material": "floor"
+        }
+    ]
+}

@@ -1,0 +1,74 @@
+{
+    "resolution": [960, 540],
+    "AA_jitter": true,
+    "AA_samples": 16,
+
+    "camera": {
+        "position": [0, 2.5, 7],
+        "lookAt": [0, 1, 0],
+        "up": [0, 1, 0],
+        "fovy": 45
+    },
+
+    "ambient": [0.15, 0.15, 0.15],
+
+    "lights": [
+        {
+            "name": "main",
+            "type": "point",
+            "position": [0, 6, 4],
+            "colour": [1, 1, 1],
+            "power": 1.0
+        }
+    ],
+
+    "materials": [
+        {
+            "name": "mirror",
+            "diffuse": [0.8, 0.8, 0.8],
+            "specular": [1, 1, 1],
+            "shininess": 100,
+            "reflectivity": 0.95
+        },
+        {
+            "name": "red",
+            "diffuse": [0.9, 0.1, 0.1]
+        },
+        {
+            "name": "blue",
+            "diffuse": [0.1, 0.2, 0.9]
+        },
+        {
+            "name": "floor",
+            "diffuse": [0.6, 0.6, 0.6],
+            "reflectivity": 0.35
+        }
+    ],
+
+    "objects": [
+        {
+            "type": "sphere",
+            "name": "mirrorSphere",
+            "position": [0, 1, 0],
+            "radius": 1,
+            "material": "mirror"
+        },
+        {
+            "type": "sphere",
+            "position": [-2, 0.75, 1],
+            "radius": 0.75,
+            "material": "red"
+        },
+        {
+            "type": "sphere",
+            "position": [2, 0.75, 1],
+            "radius": 0.75,
+            "material": "blue"
+        },
+        {
+            "type": "plane",
+            "normal": [0, 1, 0],
+            "material": "floor"
+        }
+    ]
+}

@@ -1,0 +1,84 @@
+{
+    "resolution": [960, 540],
+    "AA_jitter": true,
+    "AA_samples": 128,
+
+    "camera": {
+        "position": [0, 2.5, 8],
+        "lookAt": [0, 1.2, 0],
+        "up": [0, 1, 0],
+        "fovy": 45
+    },
+
+    "ambient": [0.2, 0.2, 0.2],
+
+    "lights": [
+        {
+            "name": "main",
+            "type": "point",
+            "position": [-3, 6, 5],
+            "colour": [1, 1, 1]
+        }
+    ],
+
+    "materials": [
+        {
+            "name": "glass",
+            "diffuse": [1, 1, 1],
+            "reflectivity": 0.05,
+            "transparency": 0.95,
+            "ior": 1.5
+        },
+        {
+            "name": "red",
+            "diffuse": [0.9, 0.1, 0.1]
+        },
+        {
+            "name": "blue",
+            "diffuse": [0.1, 0.2, 0.9]
+        },
+        {
+            "name": "green",
+            "diffuse": [0.1, 0.9, 0.1]
+        },
+        {
+            "name": "floor",
+            "diffuse": [0.7, 0.7, 0.7]
+        }
+    ],
+
+    "objects": [
+        {
+            "type": "sphere",
+            "position": [0, 1.3, 1],
+            "radius": 1.3,
+            "material": "glass"
+        },
+        {
+            "type": "box",
+            "position": [-1.4, 1.5, -2],
+            "min": [-0.5, -1.5, -0.5],
+            "max": [0.5, 1.5, 0.5],
+            "material": "red"
+        },
+        {
+            "type": "box",
+            "position": [0, 1.5, -2],
+            "min": [-0.5, -1.5, -0.5],
+            "max": [0.5, 1.5, 0.5],
+            "material": "green"
+        },
+        {
+            "type": "box",
+            "position": [1.4, 1.5, -2],
+            "min": [-0.5, -1.5, -0.5],
+            "max": [0.5, 1.5, 0.5],
+            "material": "blue"
+        },
+        {
+            "type": "plane",
+            "normal": [0, 1, 0],
+            "material": "floor"
+        }
+    ]
+}

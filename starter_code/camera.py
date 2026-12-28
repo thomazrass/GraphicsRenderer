@@ -44,22 +44,28 @@ class Camera:
 		u = glm.normalize(glm.cross(up, w))
 		v = glm.cross(w, u)
 
-		# convert to Taichi vectors
-		self.u = tm.vec3(u.x, u.y, u.z)
-		self.v = tm.vec3(v.x, v.y, v.z)
-		self.w = tm.vec3(w.x, w.y, w.z)
-
 		aspect = width / height
 		self.top = self.distance_to_plane * glm.tan(glm.radians(fovy) / 2)
 		self.bottom = -self.top
 		self.right = self.top * aspect
 		self.left = -self.right
 
-		self.eye_position = tm.vec3(
+		self.eye_position = ti.Vector.field(3, dtype=ti.f32, shape=())
+  		
+    	# convert to Taichi vectors
+		self.u = ti.Vector.field(3, dtype=ti.f32, shape=())
+		self.v = ti.Vector.field(3, dtype=ti.f32, shape=())
+		self.w = ti.Vector.field(3, dtype=ti.f32, shape=())
+
+		self.eye_position[None] = tm.vec3(
 			eye_position.x,
 			eye_position.y,
 			eye_position.z
 		)
+  
+		self.u[None] = tm.vec3(u.x, u.y, u.z)
+		self.v[None] = tm.vec3(v.x, v.y, v.z)
+		self.w[None] = tm.vec3(w.x, w.y, w.z)
 
 	@ti.func
 	def create_ray(self, x, y) -> Ray:
@@ -90,13 +96,13 @@ class Camera:
 		pixel_u = self.left + s * (self.right - self.left)
 		pixel_v = self.bottom + t * (self.top - self.bottom)
 
-		direction = tm.normalize(pixel_u * self.u + pixel_v * self.v - self.distance_to_plane * self.w)
-		origin = self.eye_position
+		direction = tm.normalize(pixel_u * self.u[None] + pixel_v * self.v[None] - self.distance_to_plane * self.w[None])
+		origin = self.eye_position[None]
 
 		# Depth of field
 		if self.aperture_radius > 0.0:
 
-			t_focus = (self.focus_distance / direction.dot(-self.w)) # focal plane
+			t_focus = (self.focus_distance / direction.dot(-self.w[None])) # focal plane
 			focal_point = origin + t_focus * direction
 
 			# sample the circular aperture
@@ -106,7 +112,7 @@ class Camera:
 			lens_y = radius * tm.sin(theta)
 
 			# offset ray
-			origin = (self.eye_position + lens_x * self.u + lens_y * self.v)
+			origin = (self.eye_position[None] + lens_x * self.u[None] + lens_y * self.v[None])
 			direction = tm.normalize(focal_point - origin)
 
 		# randomly sample time during the exposure

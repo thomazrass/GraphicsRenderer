@@ -151,7 +151,7 @@ class Scene:
 
     @ti.kernel
     def render( self ):
-        self.iter_counter[None] += 1.0
+        # self.iter_counter[None] += 1.0
         
         # for each pixel, generate and trace a ray
         for x,y in ti.ndrange(self.camera.width, self.camera.height):
@@ -164,7 +164,8 @@ class Scene:
             sample_colour = self.trace_ray(ray)
             
             # This computes a running average for pixel (x, y)
-            self.image[x,y] += (sample_colour - self.image[x,y]) / self.iter_counter[None] 
+            self.image[x,y] = sample_colour
+            # self.image[x,y] += (sample_colour - self.image[x,y]) / self.iter_counter[None] 
         print() # end of line after one dot per 10 rows
 
 

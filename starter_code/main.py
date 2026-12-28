@@ -1,5 +1,7 @@
 # Thomaz Rassier, 261108988
 
+import time
+
 import parser
 from scene import Scene
 import argparse
@@ -7,6 +9,7 @@ from PIL import Image
 import pathlib
 import taichi as ti
 import numpy as np
+from controller import CameraController
 
 parse = argparse.ArgumentParser()
 parse.add_argument("-i", "--infile", type=str, help="Name of json file that will define the scene", required = True)
@@ -63,18 +66,26 @@ if __name__ == "__main__":
     samples = full_scene.camera.samples
     
     if args.show:
-        gui = ti.GUI('Image', (full_scene.camera.width, full_scene.camera.height))
-        iteration = 1
+        window = ti.ui.Window(
+            "Graphics Renderer",
+            (full_scene.camera.width, full_scene.camera.height)
+        )
         
-        while gui.running:
-            if iteration <= samples or samples < 0:
-                full_scene.render()
-                print(f"Completed {iteration-1} / {samples} samples per pixel")
-                iteration += 1
-            gui.set_image( full_scene.image )
-            gui.show()
-            
-        save_image( full_scene.image, scene_file_name, args.outdir )
+        canvas = window.get_canvas()
+                
+        controller = CameraController()
+        previous_time = time.perf_counter()
+        
+        while window.running:
+            current_time = time.perf_counter()
+            dt = current_time - previous_time
+            previous_time = current_time
+
+            controller.update(window, full_scene.camera, dt)
+
+            full_scene.render()
+            canvas.set_image(full_scene.image)
+            window.show()
         
     else:
         if samples < 0:
@@ -84,6 +95,4 @@ if __name__ == "__main__":
             full_scene.render()
             print(f"Completed {iteration} / {samples} samples per pixel")
             
-        save_image( full_scene.image, scene_file_name, args.outdir )
-
     ti.profiler.print_kernel_profiler_info()

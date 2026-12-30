@@ -81,7 +81,8 @@ if __name__ == "__main__":
             dt = current_time - previous_time
             previous_time = current_time
 
-            controller.update(window, full_scene.camera, dt)
+            if controller.update(window, full_scene.camera, dt):
+                full_scene.iter_counter[None] = 0.0
 
             full_scene.render()
             canvas.set_image(full_scene.image)

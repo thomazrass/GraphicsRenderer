@@ -151,21 +151,32 @@ class Scene:
 
     @ti.kernel
     def render( self ):
-        # self.iter_counter[None] += 1.0
+        
+        samples_per_frame = 5
+        
+        self.iter_counter[None] += 1.0
         
         # for each pixel, generate and trace a ray
         for x,y in ti.ndrange(self.camera.width, self.camera.height):
-            
+                        
             # when at top right of image, it we have gone through every pixel
             if (y == x) and x%10 == 0: 
                 print(".",end='')
+                
+            frame_colour = tm.vec3(0.0, 0.0, 0.0)
             
-            ray = self.camera.create_ray(x, y)
-            sample_colour = self.trace_ray(ray)
+            for s in range(samples_per_frame):
+                ray = self.camera.create_ray(x, y)
+                frame_colour += self.trace_ray(ray)
+                
+            # we want the average value
+            frame_colour /= samples_per_frame
             
-            # This computes a running average for pixel (x, y)
-            self.image[x,y] = sample_colour
-            # self.image[x,y] += (sample_colour - self.image[x,y]) / self.iter_counter[None] 
+            # The first sample after a camera change replaces the previous view.
+            if self.iter_counter[None] == 1.0:
+                self.image[x,y] = frame_colour
+            else:
+                self.image[x,y] += (frame_colour - self.image[x,y]) / self.iter_counter[None]
         print() # end of line after one dot per 10 rows
 
 

@@ -12,8 +12,9 @@ class CameraController:
         self.pitch = None
 
     def update(self, window, camera, dt):
-        self.handle_keyboard(window, camera, dt)
-        self.handle_mouse(window, camera)
+        moved = self.handle_keyboard(window, camera, dt)
+        rotated = self.handle_mouse(window, camera)
+        return moved or rotated
 
     def handle_keyboard(self, window, camera, dt):
         displacement = self.movement_speed * dt
@@ -39,20 +40,22 @@ class CameraController:
         if window.is_pressed(ti.ui.SHIFT):
             direction.y -= 1.0
 
-        if direction.norm() > 0:
+        if displacement != 0 and direction.norm() > 0:
             camera.eye_position[None] += direction.normalized() * displacement
+            return True
+        return False
 
     def handle_mouse(self, window, camera):
         if not window.is_pressed(ti.ui.LMB):
             self.last_mouse_pos = None
-            return
+            return False
 
         current_pos = window.get_cursor_pos()
 
         if self.last_mouse_pos is None:
             self.last_mouse_pos = current_pos
             if self.yaw is not None:
-                return
+                return False
             forward = -camera.w[None]
             
             # vec{f} = [ cos(theta)*cos(phi) , sin(theta) , cos(theta)*sin(phi)]
@@ -66,18 +69,24 @@ class CameraController:
 
             self.yaw = math.atan2(forward.z, forward.x)
             self.pitch = math.asin(max(-1.0, min(1.0, forward.y)))
-            return
+            return False
 
         dx = current_pos[0] - self.last_mouse_pos[0]
         dy = current_pos[1] - self.last_mouse_pos[1]
 
         self.last_mouse_pos = current_pos
         
+        if dx == 0 and dy == 0:
+            return False
+
+        old_angles = (self.yaw, self.pitch)
         pitch_limit = math.radians(89)
         
         self.yaw += dx * self.mouse_sensitivity
         self.pitch += dy * self.mouse_sensitivity
         self.pitch = max(-pitch_limit, min(pitch_limit, self.pitch))
+        if (self.yaw, self.pitch) == old_angles:
+            return False
         
         # vec{f} = [ cos(theta)*cos(phi) , sin(theta) , cos(theta)*sin(phi)]
         #                      x                y                   z
@@ -100,3 +109,4 @@ class CameraController:
         camera.w[None] = w
         camera.u[None] = u
         camera.v[None] = v
+        return True

@@ -119,3 +119,11 @@ class Camera:
 		time = ti.random(ti.f32)
 
 		return Ray(origin, direction, time)
+
+	@ti.func
+	def create_picking_ray(self) -> Ray:
+		''' Create a ray going through the center of the image space 
+		Returns:
+			Ray: generated ray from camera through center of image
+		'''
+		return Ray(self.eye_position[None], -self.w[None], 0.5)

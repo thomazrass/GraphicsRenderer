@@ -68,6 +68,8 @@ class Intersection: # All fields will be set to zero on creation, otherwise spec
     position: tm.vec3
     mat: int
     texture_coords: tm.vec3  # could be 2D (first 2 coords) or 3d texture coordinates 
+    object_type: int
+    object_id: int
 
 @ti.func
 def changeIntersectFrame(intersect: Intersection, M: tm.mat4, M_inv: tm.mat4) -> Intersection:

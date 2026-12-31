@@ -44,6 +44,9 @@ class Scene:
         
         self.environment_info = ti.Vector.field(3, dtype=ti.i32, shape=())
         self.environment_info[None] = [-1, 0, 0]
+        
+        self.material_names = []
+        self.picked_intersection = Intersection.field(shape=())
 
     def load(
                 self,
@@ -191,6 +194,8 @@ class Scene:
             
             if hit.is_hit: 
                 best = hit
+                best.object_type = 0 # sphere
+                best.object_id = i
                 t_max = hit.t # keep best hit only
             
         ti.loop_config(serialize=True) 
@@ -199,6 +204,8 @@ class Scene:
             
             if hit.is_hit:
                 best = hit
+                best.object_type = 1 # plane
+                best.object_id = i
                 t_max = hit.t      
                       
         ti.loop_config(serialize=True) 
@@ -207,6 +214,8 @@ class Scene:
             
             if hit.is_hit: 
                 best = hit
+                best.object_type = 2 # aabox
+                best.object_id = i
                 t_max = hit.t
             
         ti.loop_config(serialize=True) 
@@ -215,6 +224,8 @@ class Scene:
             
             if hit.is_hit: 
                 best = hit
+                best.object_type = 3 # mesh
+                best.object_id = i
                 t_max = hit.t
             
         return best
@@ -268,6 +279,7 @@ class Scene:
             if ti.random(ti.f32) * secondary_weight < reflectivity:
 
                 # mirror reflection
+                # R = I - 2(I * N) * N
                 new_direction = tm.normalize(D - 2.0 * D.dot(N) * N)
 
             else:
@@ -432,4 +444,16 @@ class Scene:
         x = ti.cast(u * tex_width, ti.i32) % tex_width
         y = ti.cast(v * tex_height, ti.i32) % tex_height
         return self.texture_data[texture_id,y,x]
+    
+    @ti.kernel
+    def pick_object(self):
+        ray = self.camera.create_picking_ray()
+
+        hit = self.intersect_scene(
+            ray,
+            0.0,
+            float('inf')
+        )
+
+        self.picked_intersection[None] = hit
     

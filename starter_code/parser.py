@@ -134,6 +134,7 @@ def load_scene(infile: str, image_scale_factor: float, scene: Scene):
     # Loading materials
     materials = []
     material_id_by_name = {}
+    material_names = []
     for material in data["materials"]:
         mat_name = material["name"]
         mat_texture_id = -1 if "texture" not in material else texture_id_by_name[ material["texture"] ]
@@ -141,7 +142,8 @@ def load_scene(infile: str, image_scale_factor: float, scene: Scene):
         mat_specular = tm.vec3(0,0,0) if "specular" not in material else tm.vec3(material["specular"])
         mat_shininess = 0 if "shininess" not in material else material["shininess"]
         material_id_by_name[mat_name] = len(materials)  
-        
+        material_names.append(mat_name)
+
         mat_reflectivity = material.get("reflectivity", 0.0)
         mat_reflectivity = max(0.0, min(1.0, mat_reflectivity))
         
@@ -152,6 +154,8 @@ def load_scene(infile: str, image_scale_factor: float, scene: Scene):
         
         materials.append(Material(mat_texture_id, mat_diffuse, mat_specular, mat_shininess, mat_reflectivity, mat_transparency, mat_ior))
 
+    scene.material_names = material_names
+    
     # load geometires
     objects = {"sphere": [],
                "plane": [],

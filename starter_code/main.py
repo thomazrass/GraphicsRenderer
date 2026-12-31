@@ -11,6 +11,8 @@ import taichi as ti
 import numpy as np
 from controller import CameraController
 
+OBJECT_TYPES = ["Sphere", "Plane", "AABox", "Mesh"]
+
 parse = argparse.ArgumentParser()
 parse.add_argument("-i", "--infile", type=str, help="Name of json file that will define the scene", required = True)
 parse.add_argument("-o", "--outdir", type=str, default="out", help="directory for output files, default is ./out")
@@ -34,6 +36,32 @@ def save_image( image: ti.Vector.field, scene_file_name: str, outdir_name: str )
         img = np.flip(img, axis=0)         # Flip vertically (up/down)
         img_pil = Image.fromarray((img * 255).astype(np.uint8))
         img_pil.save(fout)
+        
+def pick_object(scene: Scene):
+    scene.pick_object()
+
+    hit = scene.picked_intersection[None]
+
+    if hit.is_hit:
+        material = scene.material_field[hit.mat]
+        material_name = scene.material_names[hit.mat]
+        
+        object_type = OBJECT_TYPES[hit.object_type]
+        object_id = hit.object_id
+
+        print("Object:", object_type)
+        print("ID:", object_id)
+
+        print("Material:", material_name)
+        print("Position:", hit.position)
+        print("Normal:", hit.normal)
+        print("Distance:", hit.t)
+        print("Reflectivity:", material.reflectivity)
+        print("Transparency:", material.transparency)
+        print("IOR:", material.ior)
+
+    else:
+        print("No object picked.")
 
 if __name__ == "__main__":
     
@@ -74,8 +102,9 @@ if __name__ == "__main__":
         canvas = window.get_canvas()
                 
         controller = CameraController()
+        pick_object(full_scene)
         previous_time = time.perf_counter()
-        
+
         while window.running:
             current_time = time.perf_counter()
             dt = current_time - previous_time
@@ -83,6 +112,7 @@ if __name__ == "__main__":
 
             if controller.update(window, full_scene.camera, dt):
                 full_scene.iter_counter[None] = 0.0
+                pick_object(full_scene)
 
             full_scene.render()
             canvas.set_image(full_scene.image)

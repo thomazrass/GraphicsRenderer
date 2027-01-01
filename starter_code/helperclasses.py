@@ -2,12 +2,25 @@
 
 import taichi as ti
 import taichi.math as tm
+from dataclasses import dataclass
 
 @ti.dataclass
 class Ray:
     origin: tm.vec3
     direction: tm.vec3
     time: float
+    
+@dataclass
+class InspectionData:
+    object_type: str
+    object_id: int
+    material_name: str
+    position: tuple[float, float, float]
+    normal: tuple[float, float, float]
+    distance: float
+    reflectivity: float
+    transparency: float
+    ior: float
 
 @ti.func
 def getRayDistance(ray: Ray, point: tm.vec3) -> float:

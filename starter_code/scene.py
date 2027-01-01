@@ -32,6 +32,7 @@ class Scene:
         self.meshes_verts = ti.Vector.field(3, shape=(10000), dtype=float)
         self.meshes_faces = ti.Vector.field(3, shape=(10000), dtype=int)
 
+        self.samples_per_frame = 5
         self.iter_counter = ti.field(dtype=float, shape=())
 
         # Sizes ideally should match exactly the numpy stuff we plan to load in.
@@ -47,7 +48,7 @@ class Scene:
         
         self.material_names = []
         self.picked_intersection = Intersection.field(shape=())
-
+        
     def load(
                 self,
                 camera: Camera,
@@ -155,7 +156,7 @@ class Scene:
     @ti.kernel
     def render( self ):
         
-        samples_per_frame = 5
+        samples_per_frame = self.samples_per_frame
         
         self.iter_counter[None] += 1.0
         

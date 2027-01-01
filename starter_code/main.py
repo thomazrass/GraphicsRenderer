@@ -7,9 +7,12 @@ from scene import Scene
 import argparse
 from PIL import Image
 import pathlib
+from hud import HUD
 import taichi as ti
 import numpy as np
 from controller import CameraController
+from helperclasses import InspectionData
+from render_settings import RenderSettings
 
 OBJECT_TYPES = ["Sphere", "Plane", "AABox", "Mesh"]
 
@@ -37,31 +40,27 @@ def save_image( image: ti.Vector.field, scene_file_name: str, outdir_name: str )
         img_pil = Image.fromarray((img * 255).astype(np.uint8))
         img_pil.save(fout)
         
-def pick_object(scene: Scene):
+def pick_object(scene: Scene) -> InspectionData | None:
     scene.pick_object()
 
     hit = scene.picked_intersection[None]
 
     if hit.is_hit:
         material = scene.material_field[hit.mat]
-        material_name = scene.material_names[hit.mat]
-        
-        object_type = OBJECT_TYPES[hit.object_type]
-        object_id = hit.object_id
 
-        print("Object:", object_type)
-        print("ID:", object_id)
+        return InspectionData(
+            object_type=OBJECT_TYPES[hit.object_type],
+            object_id=hit.object_id,
+            material_name=scene.material_names[hit.mat],
+            position=tuple(hit.position),
+            normal=tuple(hit.normal),
+            distance=hit.t,
+            reflectivity=material.reflectivity,
+            transparency=material.transparency,
+            ior=material.ior
+        )
 
-        print("Material:", material_name)
-        print("Position:", hit.position)
-        print("Normal:", hit.normal)
-        print("Distance:", hit.t)
-        print("Reflectivity:", material.reflectivity)
-        print("Transparency:", material.transparency)
-        print("IOR:", material.ior)
-
-    else:
-        print("No object picked.")
+    return None
 
 if __name__ == "__main__":
     
@@ -100,22 +99,36 @@ if __name__ == "__main__":
         )
         
         canvas = window.get_canvas()
+        gui = window.get_gui()
                 
         controller = CameraController()
-        pick_object(full_scene)
-        previous_time = time.perf_counter()
+        hud = HUD(full_scene.camera.width, full_scene.camera.height)
+        inspection_data = pick_object(full_scene)
+        accumulated_spp = 0
+        previous_time = None
 
         while window.running:
             current_time = time.perf_counter()
-            dt = current_time - previous_time
+            dt = current_time - previous_time if previous_time is not None else 0.0
             previous_time = current_time
 
-            if controller.update(window, full_scene.camera, dt):
+            was_visible = hud.inspector_visible
+            for event in window.get_events(ti.ui.PRESS):
+                hud.handle_key(event.key)
+
+            camera_changed = controller.update(window, full_scene.camera, dt)
+            if camera_changed:
                 full_scene.iter_counter[None] = 0.0
-                pick_object(full_scene)
+                accumulated_spp = 0
+
+            if hud.inspector_visible and (camera_changed or not was_visible):
+                inspection_data = pick_object(full_scene)
 
             full_scene.render()
             canvas.set_image(full_scene.image)
+            # Track samples on the host to avoid a GPU readback every frame.
+            accumulated_spp += full_scene.samples_per_frame
+            hud.draw(canvas, gui, inspection_data, dt, accumulated_spp, full_scene.samples_per_frame)
             window.show()
         
     else:

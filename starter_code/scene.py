@@ -3,6 +3,7 @@
 import geometry as geom
 from helperclasses import Ray, Intersection, Light, Material, refractRay
 from camera import Camera
+from render_settings import RenderSettings
 
 import numpy as np
 import taichi as ti
@@ -12,7 +13,9 @@ shadow_epsilon = 10**(-2)
 
 @ti.data_oriented
 class Scene:
-    def __init__( self ):
+    def __init__(self, settings: RenderSettings):
+        self.settings = settings
+
         ## Allocate empty fields with default sizes    
         # Taichi does not accept a zero-length field, so we create a field of size at least one if the list is empty.
         # Moreover, different sized fields will cause recompilation when used in kernels, so minimums are set to try
@@ -255,6 +258,13 @@ class Scene:
             material = self.material_field[intersect.mat]
             reflectivity = material.reflectivity
             transparency = material.transparency
+            
+            # reflections and refractions settings
+            if not self.settings.reflections[None]:
+                reflectivity = 0.0
+
+            if not self.settings.refraction[None]:
+                transparency = 0.0
 
             local_weight = 1.0 - reflectivity - transparency
 
@@ -376,29 +386,33 @@ class Scene:
                     specular_factor = (tm.max(0.0, N.dot(H)) ** material.shininess)
                     specular = ks * specular_factor
 
-                # shadow ray
-                shadow_origin = (intersect.position + shadow_epsilon * N)
-                shadow_direction = L
-                shadow_t_max = float('inf')
+                light_visible = True
+                if self.settings.shadows[None] != 0:
+                    # shadow ray
+                    shadow_origin = (intersect.position + shadow_epsilon * N)
+                    shadow_direction = L
+                    shadow_t_max = float('inf')
 
-                # point and area lights have finite distances
-                if light.ltype != 0:
+                    # point and area lights have finite distances
+                    if light.ltype != 0:
 
-                    to_light = light_position - shadow_origin
-                    shadow_t_max = tm.length(to_light)
+                        to_light = light_position - shadow_origin
+                        shadow_t_max = tm.length(to_light)
 
-                    if shadow_t_max > 0.000001:
-                        shadow_direction = to_light / shadow_t_max
+                        if shadow_t_max > 0.000001:
+                            shadow_direction = to_light / shadow_t_max
 
-                shadow_ray = Ray(shadow_origin, shadow_direction, ray.time)
+                    shadow_ray = Ray(shadow_origin, shadow_direction, ray.time)
 
-                shadow_hit = self.intersect_scene(
-                    shadow_ray,
-                    0.0,
-                    shadow_t_max
-                )
+                    shadow_hit = self.intersect_scene(
+                        shadow_ray,
+                        0.0,
+                        shadow_t_max
+                    )
 
-                if not shadow_hit.is_hit:
+                    light_visible = not shadow_hit.is_hit
+
+                if light_visible:
                     sample_colour += ((diffuse + specular) * light.colour * attenuation)
 
         return sample_colour

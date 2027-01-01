@@ -83,7 +83,8 @@ if __name__ == "__main__":
     
     ti.init(**init_opitons)
 
-    full_scene = Scene()
+    settings = RenderSettings()
+    full_scene = Scene(settings)
 
     scene_file_name = args.infile
     parser.load_scene( scene_file_name, args.factor, full_scene )
@@ -115,9 +116,19 @@ if __name__ == "__main__":
             was_visible = hud.inspector_visible
             for event in window.get_events(ti.ui.PRESS):
                 hud.handle_key(event.key)
+                
+            settings_changed = False
+            settings_visible = hud.visible and hud.show_settings
 
-            camera_changed = controller.update(window, full_scene.camera, dt)
-            if camera_changed:
+            if settings_visible:
+                settings_changed = hud.draw_settings(gui, settings)
+
+            camera_changed = controller.update(
+                window, full_scene.camera, dt,
+                allow_mouse=not settings_visible
+            )
+            
+            if camera_changed or settings_changed:
                 full_scene.iter_counter[None] = 0.0
                 accumulated_spp = 0
 

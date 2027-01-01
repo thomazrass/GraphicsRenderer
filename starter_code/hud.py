@@ -1,5 +1,6 @@
 import taichi as ti
 from helperclasses import InspectionData
+from render_settings import RenderSettings
 
 class HUD:
 
@@ -30,6 +31,8 @@ class HUD:
         # Vertical line
         self.crosshair[2] = [0.5, 0.5 - dy/2]
         self.crosshair[3] = [0.5, 0.5 + dy/2]
+        
+        self.show_settings = False
 
     @property
     def inspector_visible(self):
@@ -42,6 +45,8 @@ class HUD:
             self.show_inspector = not self.show_inspector
         elif key == 'p':
             self.show_performance = not self.show_performance
+        elif key == 'g':
+            self.show_settings = not self.show_settings
 
     def draw(self, canvas, gui, inspection_data: InspectionData | None,
              dt, accumulated_spp, samples_per_frame):
@@ -69,6 +74,7 @@ class HUD:
             gui.text("H  Toggle All HUD")
             gui.text("I  Toggle Inspector")
             gui.text("P  Toggle Performance")
+            gui.text("G  Toggle Graphics Settings")
 
     def draw_crosshair(self, canvas):
 
@@ -79,6 +85,18 @@ class HUD:
             width=thickness / self.height,
             color=(1.0, 1.0, 1.0)
         )
+    
+    @staticmethod
+    def draw_checkbox(gui, label, field) -> bool:
+
+        current_value = bool(field[None])
+        new_value = gui.checkbox(label, current_value)
+
+        if new_value != current_value:
+            field[None] = int(new_value)
+            return True
+
+        return False
         
     def draw_inspector(self, gui, data: InspectionData | None):
         
@@ -125,6 +143,28 @@ class HUD:
             gui.text(f"Resolution: {self.width} x {self.height}")
             gui.text(f"Samples: {accumulated_spp:,} SPP")
             gui.text(f"Primary rays/frame: {rays:,}")
+            
+    def draw_settings(self, gui, settings: RenderSettings) -> bool:
+
+        changed = False
+
+        with gui.sub_window("Graphics Settings", 0.35, 0.2, 0.3, 0.4):
+
+            gui.text("LIGHTING")
+
+            changed |= self.draw_checkbox(
+                gui, "Shadows", settings.shadows
+            )
+
+            changed |= self.draw_checkbox(
+                gui, "Reflections", settings.reflections
+            )
+
+            changed |= self.draw_checkbox(
+                gui, "Refraction", settings.refraction
+            )
+
+        return changed
 
     @staticmethod
     def format_vec3(vector):

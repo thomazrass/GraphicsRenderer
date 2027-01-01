@@ -11,9 +11,13 @@ class CameraController:
         self.yaw = None
         self.pitch = None
 
-    def update(self, window, camera, dt):
+    def update(self, window, camera, dt,  allow_mouse=True):
         moved = self.handle_keyboard(window, camera, dt)
-        rotated = self.handle_mouse(window, camera)
+        rotated = False
+        if allow_mouse:
+            rotated = self.handle_mouse(window, camera)
+        else:
+            self.last_mouse_pos = None
         return moved or rotated
 
     def handle_keyboard(self, window, camera, dt):
